@@ -151,6 +151,10 @@ def test_guess_model_from_name(
         (2, 3, DeviceModel.MUG_2_14_OZ),
         (1, 5, DeviceModel.MUG_3_10_OZ),
         (2, 5, DeviceModel.MUG_3_14_OZ),
+        # Only generation 5 is the Mug 3; neighbouring generations keep the Mug 2 mapping
+        (1, 4, DeviceModel.MUG_2_10_OZ),
+        (1, 6, DeviceModel.MUG_2_10_OZ),
+        (120, 5, DeviceModel.MUG_2_14_OZ),
         (3, 0, DeviceModel.TRAVEL_MUG_12_OZ),
         (8, 0, DeviceModel.CUP_6_OZ),
         (9, 0, DeviceModel.TUMBLER_16_OZ),

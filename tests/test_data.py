@@ -70,6 +70,13 @@ def test_mug_meta_mug_3() -> None:
     assert meta.serial_number == "MWHG63801102"
 
 
+@pytest.mark.parametrize("separator", [b"-", b"\x00", b" ", b"\xff"])
+def test_mug_meta_separator_skipped(separator: bytes) -> None:
+    # Mug 2 style: any non-alphanumeric byte after the 6-byte id is a separator
+    meta = MugMeta.from_bytes(b"Yw====" + separator + b"ABCDEFGHIJ")
+    assert meta.serial_number == "ABCDEFGHIJ"
+
+
 def test_battery_info_mug_3() -> None:
     # Real Mug 3 value: 83%, not on the base, battery at 25.1 °C, 4 trailing zero bytes
     battery = BatteryInfo.from_bytes(bytes.fromhex("5300ce0900000000"))
