@@ -64,12 +64,28 @@ def test_mug_meta() -> None:
     }
 
 
+def test_mug_meta_mug_3() -> None:
+    # Real Mug 3 value: 6-byte id followed directly by the serial (no separator byte)
+    meta = MugMeta.from_bytes(bytes.fromhex("eb5b6abc1d78") + b"MWHG63801102")
+    assert meta.serial_number == "MWHG63801102"
+
+
+def test_battery_info_mug_3() -> None:
+    # Real Mug 3 value: 83%, not on the base, battery at 25.1 °C, 4 trailing zero bytes
+    battery = BatteryInfo.from_bytes(bytes.fromhex("5300ce0900000000"))
+    assert battery.percent == 83
+    assert battery.on_charging_base is False
+    assert battery.temperature == 25.1
+
+
 @pytest.mark.parametrize(
     ("model", "device_type", "name", "capacity"),
     [
         (DeviceModel.CUP_6_OZ, DeviceType.CUP, "Ember Cup", 178),
         (DeviceModel.MUG_1_10_OZ, DeviceType.MUG, "Ember Mug (10oz)", 295),
         (DeviceModel.MUG_2_14_OZ, DeviceType.MUG, "Ember Mug 2 (14oz)", 414),
+        (DeviceModel.MUG_3_10_OZ, DeviceType.MUG, "Ember Mug 3 (10oz)", 295),
+        (DeviceModel.MUG_3_14_OZ, DeviceType.MUG, "Ember Mug 3 (14oz)", 414),
         (DeviceModel.TRAVEL_MUG_12_OZ, DeviceType.TRAVEL_MUG, "Ember Travel Mug", 355),
         (DeviceModel.TUMBLER_16_OZ, DeviceType.TUMBLER, "Ember Tumbler", 473),
         (DeviceModel.UNKNOWN_DEVICE, DeviceType.MUG, "Unknown Device", None),
@@ -93,6 +109,13 @@ def test_mug_model() -> None:
     assert "name" in mug.device_attributes
     assert "name" in mug.device_attributes
     assert "battery_voltage" not in mug.device_attributes
+
+    mug_3 = ModelInfo(DeviceModel.MUG_3_10_OZ)
+    assert mug_3.device_type == DeviceType.MUG
+    assert "name" not in mug_3.device_attributes  # no fc540001 characteristic
+    assert "led_colour" in mug_3.device_attributes
+    assert "battery" in mug_3.device_attributes
+    assert "battery_voltage" not in mug_3.device_attributes
 
     travel_mug = ModelInfo(DeviceModel.TRAVEL_MUG_12_OZ)
     assert travel_mug.device_type == DeviceType.TRAVEL_MUG
